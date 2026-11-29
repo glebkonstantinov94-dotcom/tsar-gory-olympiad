@@ -1,17 +1,17 @@
 {
-  "provider": "elevenlabs",
+  "provider": "piper",
   "cues": {
     "rules": {
       "file": "/media/voice/rules.mp3",
-      "dur": 22622
+      "dur": 18980
     },
     "briefing": {
       "file": "/media/voice/briefing.mp3",
-      "dur": 13473
+      "dur": 10776
     },
     "team_intro": {
       "file": "/media/voice/team_intro.mp3",
-      "dur": 7761
+      "dur": 7369
     },
     "round_intro": {
       "file": "/media/voice/round_intro.mp3",

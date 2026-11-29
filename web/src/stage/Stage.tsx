@@ -185,6 +185,10 @@ function TeamIntro({ state }: { state: GameState }) {
           <div className="team-card anim-rise" style={{ animationDelay: `${0.15 + i * 0.12}s` }} key={t.id}>
             <div className="team-glow" style={{ background: `radial-gradient(circle at 25% 85%, ${t.color}30, transparent 62%)` }} />
             <div className="team-num numeral">{String(i + 1).padStart(2, '0')}</div>
+            <div className="team-badge" style={{ borderColor: `${t.color}66`, color: t.color }}>
+              <span>{(t.faculty || '').replace(/[^0-9]/g, '') || '—'}</span>
+              <small>фак</small>
+            </div>
             <div className="team-card-body">
               <div className="team-name">{t.name}</div>
               <div className="team-status">
@@ -296,7 +300,13 @@ function Dossier({ state, reveal, remaining }: { state: GameState; reveal: boole
           <span className="eyebrow gold">дело</span>
           <span className="dossier-no numeral">№ {c.no}</span>
         </div>
-        <div className="dh-mid eyebrow">архив экспедиции · сектор 8 · {reveal ? 'проверено' : 'вскрыто'}</div>
+        <div className="dh-mid">
+          <div className="dossier-dots">
+            {Array.from({ length: c.total }).map((_, i) => (
+              <i key={i} className={i < state.cardIndex ? 'done' : i === state.cardIndex ? 'now' : ''} />
+            ))}
+          </div>
+        </div>
         <div className="dh-right">
           {reveal ? (
             <span className="dossier-checked eyebrow">запись проверена</span>
@@ -332,6 +342,7 @@ function Dossier({ state, reveal, remaining }: { state: GameState; reveal: boole
           <div className="portrait">
             <img src={reveal && c.portraitReveal ? c.portraitReveal : c.portrait} alt="" />
             <div className="portrait-shade" />
+            <div className="portrait-frame" />
           </div>
           <div className="portrait-tick t1" /><div className="portrait-tick t2" />
           <div className="portrait-tick t3" /><div className="portrait-tick t4" />
@@ -443,7 +454,7 @@ function Results({ state }: { state: GameState }) {
       <div className="board">
         {sorted.map((t, i) => (
           <div className="board-row anim-rise" key={t.id} style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
-            <div className="board-rank numeral">{String(i + 1).padStart(2, '0')}</div>
+            <div className={`board-rank numeral ${i === 0 ? 'first' : ''}`}>{String(i + 1).padStart(2, '0')}</div>
             <div className="board-name">{t.name}</div>
             <div className="board-bar">
               <div className="board-bar-fill" style={{ width: `${(t.score / max) * 100}%`, background: `linear-gradient(90deg, ${t.color}22, ${t.color})` }} />

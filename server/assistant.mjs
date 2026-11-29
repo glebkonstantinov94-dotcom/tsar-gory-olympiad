@@ -15,7 +15,7 @@ const TMP = path.join(AI, 'tmp')
 mkdirSync(TMP, { recursive: true })
 
 const WHISPER = path.join(AI, 'whisper/build/bin/whisper-cli')
-const WHISPER_MODEL = path.join(AI, 'ggml-small.bin')
+const WHISPER_MODEL = path.join(AI, 'ggml-tiny.bin')
 const LLAMA_SERVER = path.join(AI, 'llama/build/bin/llama-server')
 const LLAMA_MODEL = path.join(AI, 'qwen2.5-3b-q4.gguf')
 const PIPER = path.join(ROOT, 'tools/piper/piper')
@@ -44,6 +44,12 @@ let proc = null
 let onEvent = () => {}
 
 let contextFn = () => ''
+
+export function micStatus(reset) {
+  const out = { ...mic, listening, busy, awaiting: Math.max(0, awaitingQuestion - Date.now()) }
+  if (reset) mic.maxPeak = 0
+  return out
+}
 
 export function setContext(fn) {
   contextFn = fn
@@ -94,7 +100,7 @@ async function ask(question) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       prompt,
-      n_predict: 90,
+      n_predict: 70,
       temperature: 0.6,
       top_p: 0.9,
       stop: ['<|im_end|>', '<|im_start|>', '\n\n'],
@@ -143,7 +149,7 @@ async function transcribe(wav) {
 
 const FRAME = 1600 // 100 мс при 16 кГц mono s16
 const START_FRAMES = 2
-const END_FRAMES = 18
+const END_FRAMES = 10
 const MAX_FRAMES = 150 // 15 секунд
 
 function rms(buf) {
@@ -179,7 +185,7 @@ export function startListening(events) {
   if (events) onEvent = events
   listening = true
 
-  proc = spawn('ffmpeg', ['-loglevel', 'error', '-f', 'pulse', '-i', 'echo_cancel', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'])
+  proc = spawn('ffmpeg', ['-loglevel', 'error', '-f', 'pulse', '-i', 'default', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'])
   let buf = Buffer.alloc(0)
   let noise = 0.01
   let above = 0
@@ -194,7 +200,8 @@ export function startListening(events) {
       buf = buf.subarray(FRAME)
       const level = rms(frame)
       noise = noise * 0.995 + level * 0.005
-      const thr = Math.max(0.008, noise * 2.2)
+      const thr = Math.min(0.02, Math.max(0.004, noise * 2.0))
+      mic = { ...mic, level, thr, peak: Math.max(mic.peak * 0.98, level), maxPeak: Math.max(mic.maxPeak, level), active, at: Date.now() }
 
       if (!active) {
         above = level > thr ? above + 1 : 0
@@ -202,16 +209,35 @@ export function startListening(events) {
           active = true
           frames = [frame]
           silent = 0
+          wakeChecked = false
         }
       } else {
         frames.push(frame)
         silent = level < thr ? silent + 1 : 0
+        if (!wakeChecked && frames.length === 8) {
+          wakeChecked = true
+          const head = Buffer.concat(frames)
+          ;(async () => {
+            try {
+              const wav = path.join(TMP, `wake-${Date.now()}.wav`)
+              writeFileSync(wav, Buffer.concat([wavHeader(head.length), head]))
+              const t = await transcribe(wav)
+              if (t && isWake(t)) {
+                awaitingQuestion = Date.now() + 15000
+                emit({ status: 'listening', question: '' })
+              }
+            } catch {}
+          })()
+        }
         if (silent >= END_FRAMES || frames.length >= MAX_FRAMES) {
           const pcm = Buffer.concat(frames)
           frames = []
           active = false
           above = 0
-          if (pcm.length > FRAME * 8) handleSegment(pcm)
+          if (pcm.length > FRAME * 4) {
+            mic.segments = (mic.segments || 0) + 1
+            handleSegment(pcm)
+          }
         }
       }
     }
@@ -238,6 +264,32 @@ export function stopListening() {
 let busy = false
 let awaitingQuestion = 0
 let handled = false
+let wakeChecked = false
+let mic = { level: 0, thr: 0, peak: 0, maxPeak: 0, active: false, at: 0, segments: 0 }
+
+const WAKE_RE = /орион|арион|ориен|ориан|ореон|ареон|орино|арён|ориён|ариён|орин|оринн|ариен|ориоуон|ориуон/
+
+export function isWake(text) {
+  const norm = text.toLowerCase().replace(/[^\p{L}\s]/gu, ' ')
+  if (WAKE_RE.test(norm)) return true
+  // нечёткое: слово из 4+ букв, начинается на «ор»/«ар» и близко к «орион»
+  const w = norm.split(/\s+/).filter(Boolean)
+  for (const x of w) {
+    if (x.length < 4 || x.length > 9) continue
+    if (!/^[оа]/.test(x)) continue
+    if (editDistance(x, 'орион') <= 2) return true
+  }
+  return false
+}
+
+function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i])
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return dp[a.length][b.length]
+}
 
 let speaking = false
 
@@ -258,23 +310,22 @@ async function handleSegment(pcm) {
     emit({ debug: true, text })
 
     const norm = text.toLowerCase().replace(/[^\p{L}\s]/gu, ' ')
-    const hadWake = /орион|арион|ориен|ориан|ореон|орино|арён|ориён|ариён|орин/.test(norm)
-    const afterWake = hadWake ? (norm.replace(/.*?(орион|арион|ориен|ориан|ореон|орино|арён|ориён|ариён|орин)[а-я]*/s, '') || '').trim() : ''
+    const words = norm.split(/\s+/).filter(Boolean)
+    const wakeIdx = words.findIndex((w) => isWake(w))
+    const hadWake = wakeIdx >= 0
+    const afterWake = hadWake ? words.slice(wakeIdx + 1).join(' ').trim() : ''
 
     let question = ''
     if (hadWake && afterWake.length >= 3) {
       question = afterWake
     } else if (hadWake) {
-      // услышали только «Орион» — ждём вопрос отдельной фразой
       awaitingQuestion = Date.now() + 15000
-      emit({ status: 'listening' })
+      emit({ status: 'listening', question: '' })
       setTimeout(() => { awaitingQuestion = 0; emit({ status: 'idle' }) }, 15000)
       return
     } else if (Date.now() < awaitingQuestion) {
-      // вопрос без повторного имени — принимаем
       question = text.trim()
     } else {
-      setTimeout(() => { handled = false; emit({ status: 'idle' }) }, 2200)
       return
     }
 

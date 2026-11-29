@@ -1,6 +1,6 @@
 import express from 'express'
 import { createServer } from 'node:http'
-import { startLlm, isReady as aiReady, startListening, stopListening, askTyped, setEventHandler, setContext } from './assistant.mjs'
+import { micStatus, startLlm, isReady as aiReady, startListening, stopListening, askTyped, setEventHandler, setContext } from './assistant.mjs'
 import { Server } from 'socket.io'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -445,6 +445,8 @@ app.get('/dev/op', (req, res) => {
   }
 })
 
+app.get('/api/mic', (req, res) => res.json(micStatus(!!req.query.reset)))
+
 app.get('/api/health', (_req, res) => res.json({ ok: true, phase: state.phase }))
 app.get('*', (_req, res) => {
   if (existsSync(path.join(distDir, 'index.html'))) {
@@ -496,12 +498,6 @@ setContext(() => {
   const c = card()
   return `Этап «Исправленному верить», дело № ${c.no} из ${CARDS.length}: ${c.person.name} ${c.person.first}, ${c.role}. Ошибку этого дела до раскрытия называть нельзя.`
 })
-
-if (aiReady()) {
-  startLlm().catch((e) => console.error('llm:', String(e)))
-  startListening(assistantEvent)
-  console.log('  Орион: слух включён, жду слово «Орион»')
-}
 
 http.listen(PORT, '0.0.0.0', () => {
   console.log(`\n  ЦАРЬ ГОРЫ · сервер:   http://localhost:${PORT}`)

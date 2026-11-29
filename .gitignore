@@ -18,3 +18,10 @@ screenshots/
 # временное
 *.log
 tmp/
+
+# рабочие файлы портретов и временная озвучка
+assets/portraits/work/
+assets/portraits/src/
+assets/voice/live.mp3
+assets/voice/*.wav
+tools/ai/assistant.log

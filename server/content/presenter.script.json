@@ -2,14 +2,14 @@
   "voice": {
     "provider": "elevenlabs",
     "piperVoice": "ruslan",
-    "elevenVoiceId": "Vl27Cllkuw8BhyPqus2n",
+    "elevenVoiceId": "y0RLnxlYEbYtNjhcMVmG",
     "yandexVoice": "filipp",
     "lengthScale": 1.06,
     "postProcess": "show",
     "settings": {
-      "stability": 0.28,
-      "similarity_boost": 0.88,
-      "style": 0.5,
+      "stability": 0.35,
+      "similarity_boost": 0.9,
+      "style": 0.45,
       "use_speaker_boost": true
     }
   },

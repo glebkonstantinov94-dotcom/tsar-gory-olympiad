@@ -12,7 +12,10 @@ export default function Backdrop() {
     let h = 0
 
     type P = { x: number; y: number; z: number; r: number; vx: number; vy: number; a: number }
+    type Comet = { x: number; y: number; vx: number; vy: number; life: number; len: number }
     let ps: P[] = []
+    let comets: Comet[] = []
+    let nextComet = performance.now() + 4000
 
     const build = () => {
       const dpr = Math.min(window.devicePixelRatio, 2)
@@ -35,6 +38,37 @@ export default function Backdrop() {
     const draw = () => {
       raf = requestAnimationFrame(draw)
       ctx.clearRect(0, 0, w, h)
+
+      // редкие падающие звёзды
+      if (performance.now() > nextComet) {
+        comets.push({
+          x: Math.random() * w * 0.8,
+          y: -40,
+          vx: 1.6 + Math.random() * 1.4,
+          vy: 0.9 + Math.random() * 0.8,
+          life: 1,
+          len: 120 + Math.random() * 160,
+        })
+        nextComet = performance.now() + 9000 + Math.random() * 14000
+      }
+      comets = comets.filter((c) => c.life > 0)
+      for (const c of comets) {
+        c.x += c.vx
+        c.y += c.vy
+        c.life -= 0.006
+        const tailX = c.x - c.vx * (c.len / 10)
+        const tailY = c.y - c.vy * (c.len / 10)
+        const g = ctx.createLinearGradient(c.x, c.y, tailX, tailY)
+        g.addColorStop(0, `rgba(255,246,228,${0.85 * c.life})`)
+        g.addColorStop(0.4, `rgba(228,176,74,${0.35 * c.life})`)
+        g.addColorStop(1, 'rgba(228,176,74,0)')
+        ctx.strokeStyle = g
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        ctx.moveTo(c.x, c.y)
+        ctx.lineTo(tailX, tailY)
+        ctx.stroke()
+      }
       for (const p of ps) {
         p.x += p.vx * p.z
         p.y += p.vy * p.z

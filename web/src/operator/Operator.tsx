@@ -168,29 +168,6 @@ export default function Operator() {
             ))}
           </div>
 
-          <div className="op-label" style={{ marginTop: 26 }}>орион · голосовой ассистент</div>
-          <div className="op-row">
-            <button onClick={() => op('assistant:on')} disabled={!state.assistantReady}>включить слух</button>
-            <button className="ghost" onClick={() => op('assistant:off')}>выключить</button>
-          </div>
-          <div className="op-row">
-            <input
-              className="op-ask"
-              placeholder="вопрос текстом…"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  const v = (e.target as HTMLInputElement).value.trim()
-                  if (v) op('assistant:ask', { text: v })
-                  ;(e.target as HTMLInputElement).value = ''
-                }
-              }}
-            />
-          </div>
-          <div className="op-note" style={{ marginTop: 8 }}>
-            {state.assistantReady ? `состояние: ${state.assistant?.status || 'idle'}` : 'модели ещё загружаются'}
-            {state.lastHeard ? ` · услышал: «${state.lastHeard}»` : ''}
-          </div>
-
           <div className="op-label" style={{ marginTop: 26 }}>порядок команд</div>
           <div className="op-note" style={{ marginTop: 0, marginBottom: 8 }}>
             {state.order.map((id) => state.teams.find((t) => t.id === id)?.name).join(' → ')}
