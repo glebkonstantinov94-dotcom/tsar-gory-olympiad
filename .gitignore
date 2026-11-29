@@ -1,0 +1,20 @@
+# секреты
+.env
+
+# зависимости и сборка
+node_modules
+web/node_modules
+web/dist
+
+# тяжёлые исходники и артефакты
+source/
+audit/
+tools/ai/
+tools/piper/
+tools/voices/
+samples/
+screenshots/
+
+# временное
+*.log
+tmp/

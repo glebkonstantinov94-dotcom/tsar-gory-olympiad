@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/lib/socket.ts","./src/operator/Operator.tsx","./src/stage/Holo.tsx","./src/stage/Stage.tsx","./src/stage/Starfield.tsx","./src/team/Team.tsx","./vite.config.ts"],"version":"5.9.3"}

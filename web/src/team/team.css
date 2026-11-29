@@ -1,0 +1,126 @@
+/* пульт команды */
+
+.team-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(900px 600px at 80% 0%, rgba(28, 44, 74, 0.4), transparent 60%), #06080e;
+  color: var(--paper);
+  padding: 20px 22px;
+}
+
+.team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(239, 236, 228, 0.1);
+}
+
+.team-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.team-me .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.team-score {
+  font-family: var(--display);
+  font-size: 26px;
+  color: var(--gold);
+}
+
+.team-main {
+  flex: 1;
+  overflow: auto;
+  padding-top: 26px;
+}
+
+.team-label {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.team-name-big {
+  font-family: var(--display);
+  font-size: 42px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 14px 0 4px;
+  line-height: 1;
+}
+
+.team-first {
+  font-size: 16px;
+  color: var(--paper-dim);
+}
+
+.team-timer {
+  font-family: var(--display);
+  font-size: 34px;
+  color: var(--gold);
+  margin: 18px 0 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.team-field .l {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(228, 176, 74, 0.6);
+  margin-bottom: 5px;
+}
+
+.team-field .v {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(239, 236, 228, 0.9);
+}
+
+.team-hint-note {
+  margin-top: 22px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--paper-dim);
+}
+
+.team-center {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.team-inf {
+  font-family: var(--display);
+  font-size: 80px;
+  color: var(--gold);
+  opacity: 0.45;
+  animation: pulseSoft 3s infinite;
+}
+
+.team-center-text {
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}

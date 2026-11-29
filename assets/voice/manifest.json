@@ -1,0 +1,69 @@
+{
+  "provider": "elevenlabs",
+  "cues": {
+    "rules": {
+      "file": "/media/voice/rules.mp3",
+      "dur": 22622
+    },
+    "briefing": {
+      "file": "/media/voice/briefing.mp3",
+      "dur": 13473
+    },
+    "team_intro": {
+      "file": "/media/voice/team_intro.mp3",
+      "dur": 7761
+    },
+    "round_intro": {
+      "file": "/media/voice/round_intro.mp3",
+      "dur": 5671
+    },
+    "turn-01": {
+      "file": "/media/voice/turn-01.mp3",
+      "dur": 4278
+    },
+    "turn-02": {
+      "file": "/media/voice/turn-02.mp3",
+      "dur": 2183
+    },
+    "turn-03": {
+      "file": "/media/voice/turn-03.mp3",
+      "dur": 3071
+    },
+    "turn-04": {
+      "file": "/media/voice/turn-04.mp3",
+      "dur": 4882
+    },
+    "turn-05": {
+      "file": "/media/voice/turn-05.mp3",
+      "dur": 3721
+    },
+    "turn-06": {
+      "file": "/media/voice/turn-06.mp3",
+      "dur": 3303
+    },
+    "turn-07": {
+      "file": "/media/voice/turn-07.mp3",
+      "dur": 3024
+    },
+    "turn-08": {
+      "file": "/media/voice/turn-08.mp3",
+      "dur": 3674
+    },
+    "card": {
+      "file": "/media/voice/card.mp3",
+      "dur": 4232
+    },
+    "reveal": {
+      "file": "/media/voice/reveal.mp3",
+      "dur": 3814
+    },
+    "results": {
+      "file": "/media/voice/results.mp3",
+      "dur": 6275
+    },
+    "stop": {
+      "file": "/media/voice/stop.mp3",
+      "dur": 4365
+    }
+  }
+}
